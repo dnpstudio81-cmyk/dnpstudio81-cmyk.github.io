@@ -164,7 +164,7 @@ function markSeen(){const n=ls.get('admFbSeenNext');if(n)ls.set('admFbSeen',n)}
 async function refresh(){
   $('dRefresh').disabled=true;$('dRefresh').textContent='불러오는 중…';
   try{render(await load(PW,+$('dRange').value))}
-  catch(e){if(e.status===401){logout();$('gErr').textContent='다시 로그인해 주세요.'}else alert('불러오지 못했어요: '+e.message)}
+  catch(e){if(e.status===401||e.status===429){logout();$('gErr').textContent='다시 로그인해 주세요.'}else alert('불러오지 못했어요: '+e.message)}
   finally{$('dRefresh').disabled=false;$('dRefresh').textContent='새로고침'}
 }
 function show(){ $('gate').hidden=true;$('dash').hidden=false;refresh() }
@@ -173,7 +173,7 @@ $('gForm').addEventListener('submit',async e=>{
   e.preventDefault();const pw=$('gPw').value.trim();if(!pw)return;
   $('gBtn').disabled=true;$('gBtn').textContent='확인 중…';$('gErr').textContent='';
   try{const d=await load(pw,+$('dRange').value);PW=pw;ss.set('admPw',pw);$('gate').hidden=true;$('dash').hidden=false;render(d)}
-  catch(err){$('gErr').textContent=err.status===401?'비밀번호가 맞지 않아요.':'접속 오류: '+err.message}
+  catch(err){$('gErr').textContent=err.status===401||err.status===429?err.message:'접속 오류: '+err.message}
   finally{$('gBtn').disabled=false;$('gBtn').textContent='들어가기'}
 });
 $('dRefresh').addEventListener('click',refresh);
