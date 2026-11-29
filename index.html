@@ -1290,7 +1290,7 @@ const PAY={price:990,live:false,
     $('payX').onclick=()=>{m.hidden=true}}};
 function premRender(){const c=cur;if(!c||!c.A)return;
   for(const it of ['gung','dw','ny']){const box=$('pm-'+it),open=it==='gung'||PAY.has(it);box.classList.toggle('open',open&&it!=='gung');
-    box.querySelector('.pbtn').textContent=it==='gung'?`1명 ${PAY.price}원`:open?'열림 ✓':`${PAY.price}원 · 열기`;
+    box.querySelector('.pbtn').textContent=it==='gung'?`${PAY.price}원`:open?'열림 ✓':`${PAY.price}원 · 열기`;
     const body=box.querySelector('.pbody');
     if(!open){body.hidden=true;continue}body.hidden=false;
     if(it==='dw')body.innerHTML=dwRender(c);
