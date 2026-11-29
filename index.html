@@ -1818,7 +1818,7 @@ function cur0(){return cur}
 function loadKakao(){if(!KAKAO_KEY||window.Kakao)return;const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{Kakao.init(KAKAO_KEY)}catch(e){}};document.head.appendChild(sc)}
 function code(x){return x.d.replace(/-/g,'')+x.t}
 async function share(o,msg){const url=SITE+(o.code?'?f='+o.code+(o.n?'&n='+encodeURIComponent(o.n):'')+(o.x?'&x=1':''):'');
-  if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:o.title,description:o.desc,imageUrl:SITE+'img/share/'+(o.img||'og')+'.jpg',link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:o.btn,link:{mobileWebUrl:url,webUrl:url}}]});return}catch(e){}}
+  if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:o.title,description:o.desc,imageUrl:SITE+'img/share/'+(o.img||'og-v2')+'.jpg',link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:o.btn,link:{mobileWebUrl:url,webUrl:url}}]});return}catch(e){}}
   if(navigator.share){try{await navigator.share({title:o.title,text:o.desc,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(`${o.desc}\n${url}`);$(msg).textContent='링크를 복사했어요. 카카오톡 대화방에 붙여 넣어 보내 주세요.'}catch(e){$(msg).textContent=`${o.desc} ${url}`}}
 function wrapText(ctx,text,max){const w=text.split(' '),lines=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(ctx.measureText(t).width>max&&l){lines.push(l);l=x}else l=t}lines.push(l);return lines}
@@ -1928,7 +1928,7 @@ function introInit(){if(!RM()){const h=$('scr-home');h.classList.add('shake');se
   if(seen||RM())setTimeout(open,RM()?0:2900);else{setTimeout(open,4200)}
   $('tap').addEventListener('click',open);$('scr-home').addEventListener('click',e=>{if(!e.target.closest('button'))open()});
   $('aboutBtn').addEventListener('click',()=>{$('about').hidden=!$('about').hidden});
-  $('shareSite').addEventListener('click',()=>share({title:'운빨카드',desc:'생년월일로 내 기운 카드를 뽑고, 친구와 운빨배틀 해 보자!',img:'og',btn:'카드 뽑으러 가기'},'shareMsg'));
+  $('shareSite').addEventListener('click',()=>share({title:'운빨카드',desc:'생년월일로 내 기운 카드를 뽑고, 친구와 운빨배틀 해 보자!',img:'og-v2',btn:'카드 뽑으러 가기'},'shareMsg'));
   if(hasCard()&&cur)markCard()}
 /* today */
 let tdSel=0;
