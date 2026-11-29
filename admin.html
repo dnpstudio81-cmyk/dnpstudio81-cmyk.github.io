@@ -36,7 +36,7 @@ h2{font-size:16px;margin:28px 0 10px;color:var(--gold)}
 .kpi span{color:var(--sub);font-size:12px}
 .kpi.alert{border-color:var(--gold)}
 @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:2px}.prod small{color:var(--sub);font-size:13px}.prod b{font-size:26px}.prod b i{font-style:normal;font-size:14px;margin-left:2px;color:var(--sub)}.prod span{font-size:12.5px;color:var(--sub)}.prod .sub{font-size:12px}@media(max-width:640px){.prods{gap:6px}.prod{padding:10px 8px;text-align:center}.prod small{font-size:11.5px;letter-spacing:-.3px}.prod b{font-size:24px}.prod span{font-size:11px}.prod .sub{font-size:10.5px}}
+.tbl .tot{font-weight:700;color:var(--gold,#e8c46a);position:sticky;right:0;background:var(--card,#221d16);box-shadow:-6px 0 8px -6px rgba(0,0,0,.6)}#sTbl{overflow:visible;border-radius:0}#sTbl th,#sTbl td{padding-left:8px;padding-right:8px;white-space:nowrap}#sTbl td:first-child,#sTbl th:first-child{position:sticky;left:0;background:var(--card,#221d16)}.tbl tr.sum td{border-top:2px solid var(--line);font-weight:700}.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:2px}.prod small{color:var(--sub);font-size:13px}.prod b{font-size:26px}.prod b i{font-style:normal;font-size:14px;margin-left:2px;color:var(--sub)}.prod span{font-size:12.5px;color:var(--sub)}.prod .sub{font-size:12px}@media(max-width:640px){.prods{gap:6px}.prod{padding:10px 8px;text-align:center}.prod small{font-size:11.5px;letter-spacing:-.3px}.prod b{font-size:24px}.prod span{font-size:11px}.prod .sub{font-size:10.5px}}
 /* table */
 .tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
 .tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -90,6 +90,10 @@ h2{font-size:16px;margin:28px 0 10px;color:var(--gold)}
     <div class="kpi" id="kRepBox"><small>카드 광장 신고</small><b id="kRep">-</b><span id="kRepSub"></span></div>
   </div>
 
+  <h2>유입별 방문자</h2>
+  <div class="scroll"><table class="tbl" id="sTbl"><thead></thead><tbody></tbody></table></div>
+  <p class="note" id="sNote">하루 기준 중복 없는 기기 수예요. 같은 날 다른 경로로 다시 들어오면 처음 들어온 경로로 세요.</p>
+
   <h2>유료 콘텐츠 이용</h2>
   <div class="prods" id="prods"></div>
   <p class="note" id="prodNote">결제 승인 완료 기준 건수예요.</p>
@@ -138,6 +142,13 @@ function render(d){
   $('kFbBox').classList.toggle('alert',unseen>0);
   $('kRep').textContent=num(s.reports)+'건';$('kRepSub').textContent='최근 50건 기준';$('kRepBox').classList.toggle('alert',s.reports>0);
   $('tFb').textContent=unseen?`(${unseen})`:'';$('tRep').textContent=s.reports?`(${s.reports})`:'';
+  const SL=[['instagram','인스타'],['threads','스레드'],['kakao','카카오톡'],['friend','친구 초대'],['search','검색'],['homescreen','홈 화면'],['sns','기타 SNS'],['direct','직접'],['other','기타']],SC=d.sources;
+  if(!SC){$('sTbl').tHead.innerHTML='';$('sTbl').tBodies[0].innerHTML='<tr><td style="text-align:center;color:var(--sub)">서버 함수가 아직 예전 버전이라 유입별 수가 안 나와요.</td></tr>'}
+  else{const ds=days.map(x=>x.day),on=SL.filter(([k])=>ds.some(t=>SC[t]&&SC[t][k])),cols=on.length?on:SL.slice(0,3),sum=k=>ds.reduce((a,t)=>a+((SC[t]||{})[k]||0),0);
+   $('sTbl').tHead.innerHTML=`<tr><th>날짜</th>${cols.map(([,n])=>`<th>${n}</th>`).join('')}<th class="tot">TOTAL</th></tr>`;
+   $('sTbl').tBodies[0].innerHTML=ds.map(t=>{const r=SC[t]||{};return `<tr class="${t===d.today?'today':''}"><td>${esc(t.slice(5).replace('-','/'))}${t===d.today?' (오늘)':''}</td>${cols.map(([k])=>`<td>${num(r[k]||0)}</td>`).join('')}<td class="tot">${num(r.total||0)}</td></tr>`}).join('')+`<tr class="sum"><td>기간 합계</td>${cols.map(([k])=>`<td>${num(sum(k))}</td>`).join('')}<td class="tot">${num(sum('total'))}</td></tr>`;
+   const td=SC[d.today]||{};$('kVisSub').textContent=(cols.filter(([k])=>td[k]).map(([k,n])=>`${n} ${td[k]}`).join(' · ')||'')+(y.day?`${cols.some(([k])=>td[k])?' · ':''}어제 ${num(y.visitors)}명`:'');
+   $('sNote').textContent='하루 기준 중복 없는 기기 수예요. 한 기기는 그날 처음 들어온 경로 하나로만 세요. 인스타·스레드는 프로필 링크(utm_source)로 들어온 경우예요.'+(d.sources_err?' (읽기 오류: '+d.sources_err.slice(0,80)+')':'')}
   const P=[['story','내 사주 이야기','📖'],['gung','궁합 보기','💞'],['ny','2027 신년운세','🎆']],tot=k=>days.reduce((a,x)=>a+(+x[k]||0),0),has=days.some(x=>'story' in x);
   $('prods').innerHTML=P.map(([k,n,e])=>`<div class="prod"><small>${e} ${n.replace('2027 ','').replace('내 사주 이야기','사주 이야기')}</small><b>${num(s[k])}<i>건</i></b><span>오늘 · ${won((+s[k]||0)*990)}</span><span class="sub">어제 ${num(y[k])}건 · ${days.length}일 ${num(tot(k))}건</span></div>`).join('');
   $('prodNote').textContent=has?`결제 승인 완료 기준 건수예요. 최근 ${days.length}일 합계: 사주 ${num(tot('story'))} · 궁합 ${num(tot('gung'))} · 신년 ${num(tot('ny'))}건`:'서버 함수가 아직 예전 버전이라 상품별 건수가 안 나와요. admin-stats를 다시 배포하면 보여요.';
