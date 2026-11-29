@@ -820,8 +820,8 @@ input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:clip}
 <div class="topbar band wrap"><button type="button" class="back" data-nav="home">← 메인</button><b>운빨카드</b><span>2027 신년운세</span></div>
 <div class="band wrap"><div id="nyMe" class="story nyme"></div></div>
 <div class="band wrap">
-  <h2 class="sec">띠로 보는 2027 정미년 (무료)</h2>
-  <p class="note" style="margin:-6px 0 14px">띠만 골라도 볼 수 있어요. 생일로 보면 일간과 월별 흐름까지 더 정확해요.</p>
+  <h2 class="sec" id="ttiH">띠로 보는 2027 정미년 (무료)</h2>
+  <p class="note" id="ttiNote" style="margin:-6px 0 14px">띠만 골라도 볼 수 있어요. 생일로 보면 일간과 월별 흐름까지 더 정확해요.</p>
   <div class="ttigrid" id="ttiGrid"></div>
   <div id="nyBox"></div>
 </div>
@@ -1959,7 +1959,9 @@ const LIUHE=[1,0,11,10,9,8,7,6,5,4,3,2],SANHE=[[8,0,4],[11,3,7],[2,6,10],[5,9,1]
 let nyDone=false;
 function nyInit(){if(!nyDone){nyDone=true;$('ttiGrid').innerHTML=ANI.map((a,b)=>`<button type="button" data-b="${b}" aria-pressed="false"><b>${BR[b]}</b>${a}</button>`).join('');
   $('ttiGrid').addEventListener('click',e=>{const x=e.target.closest('[data-b]');if(x)nyShow(+x.dataset.b)});
-  let b0=7;if(cur&&hasCard())b0=saju(cur.dd).y[1];nyShow(b0)}}
+}
+  const pr=$('ttiGrid').querySelector('[aria-pressed="true"]'),my=cur&&hasCard()?saju(cur.dd).y[1]:null;
+  if(my!==null&&nyInit.my!==my){nyInit.my=my;nyShow(my)}else nyShow(pr?+pr.dataset.b:(my??7))}
 function nyShow(b){for(const x of $('ttiGrid').children)x.setAttribute('aria-pressed',String(+x.dataset.b===b));
   const t=tti(b),grp=SANHE.find(g=>g.includes(b)),good=[],bad=[];
   for(let k=0;k<12;k++){const mb=(2+k)%12;if(mb===LIUHE[b]||(grp.includes(mb)&&mb!==b))good.push(MONTHS[k]);if(mb===(b+6)%12)bad.push(MONTHS[k])}
@@ -1967,7 +1969,9 @@ function nyShow(b){for(const x of $('ttiGrid').children)x.setAttribute('aria-pre
   $('nyBox').innerHTML=`<div class="panel"><p class="kick">${ANI[b]}띠 (${BR[b]}) · ${yrs.slice(-6).join(', ')}년생 등</p><h3 style="font:700 22px/1.3 'Gowun Batang',serif;margin:2px 0 6px">${t[0]}</h3><p style="margin:0 0 10px">${t[1]}</p>
    <table class="vtab"><tr><td>띠의 성향</td><td style="text-align:left">${ANIL[b]}</td></tr><tr><td>힘이 붙는 달</td><td style="text-align:left">${good.join(', ')||'-'}</td></tr><tr><td>조심할 달</td><td style="text-align:left">${bad.join(', ')||'-'}</td></tr></table>
    <p class="note" style="margin:6px 0 12px">띠는 입춘(2월 4일 무렵) 기준이라, 1월~2월 초에 태어났다면 앞 해의 띠일 수 있어요.</p>
-   <button class="btn" type="button" data-nav="draw">생일로 더 정확하게 보기 (카드 뽑기)</button></div>`}
+   ${(()=>{const has=cur&&hasCard(),mine=has&&saju(cur.dd).y[1]===b;return has?(mine?`<button class="btn" type="button" id="ttiAct" data-a="me">내 생일로 본 2027년 다시 보기 ↑</button>`:`<button class="btn" type="button" id="ttiAct" data-a="gung">${ANI[b]}띠인 그 사람과 궁합 보기</button>`):`<button class="btn" type="button" id="ttiAct" data-a="draw">내 생일로 더 정확하게 보기</button><p class="note" style="margin:8px 0 0;text-align:center">생일을 넣으면 카드가 나오고, 이 화면 위쪽에 내 2027년 열두 달이 열려요</p>`})()}</div>`;
+  const has=cur&&hasCard();$('ttiH').textContent=has?'가족·친구 띠로 보는 2027 (무료)':'띠로 보는 2027 정미년 (무료)';$('ttiNote').textContent=has?'내 신년운세는 위에 있어요. 부모님이나 친구 띠를 골라 봐요.':'띠만 골라도 볼 수 있어요. 생일로 보면 열두 달 흐름까지 더 정확해요.';
+  $('ttiAct').onclick=e=>{const a=e.currentTarget.dataset.a;track('tti_act',{a});if(a==='me')$('nyMe').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});else if(a==='gung')$('hmGung').click();else{go('draw');setTimeout(()=>{const f=$('f');if(f){f.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});const n=$('bd');if(n&&!n.value)n.focus({preventScroll:true})}},150)}}}
 /* ===== 2027 신년운세 (별도 상품 'ny') ===== */
 const NYM={/* 달마다 들어오는 기운: 같은 기운이 두 번 오면 두 번째 문장을 쓴다 */
 '비견':['혼자 붙잡고 있던 일을 나눌 사람이 생기는 달이야. 도와 달라는 말이 생각보다 쉽게 나와.','같은 목표를 가진 사람이 눈에 들어오는 달이야. 스터디든 운동이든, 같이 하면 오래 가.'],
