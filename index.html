@@ -1532,7 +1532,7 @@ function storyRender(c){setTimeout(nyUpRender,0);const WK='wsel_'+c.dd+(c.gender
   const pLuck=part(++pn,'🍀','너를 살리는 기운 사용법',luckStory(A,me));
   const p4=part(++pn,'💬','네 사주가 입 밖으로 못 꺼낸 말',`<p>오늘 이야기를 정리하면 세 가지야. 네 무기는 <b>${IMGP[si]}</b>, 네가 자꾸 걸려 넘어지는 지점은 <b>'${P.t}'</b>${cur?`, 그리고 지금 너는 <b>'${DWV[cur.gs]}'</b>을 지나고 있어`:''}. 2027년은 너한테 <b>'${Y27N[tenGod(si,3)]}'</b>이고.</p><p>이 세 가지만 기억해도 앞으로 흔들릴 때 "아, 지금 내 버튼이 눌렸구나" 하고 한 발 물러설 수 있을 거야.</p><p>마지막으로, 네 안의 기운들이 서로 속마음을 털어놓는다면 아마 이런 대화가 오갈 거야.</p><div class="chat"><div class="cb me"><small>${ELW[ce]} · 나 (${me})</small><p>${P.me}</p></div><div class="cb you"><small>${ELW[yong]} · 너를 살리는 기운${yong===ce?' (같은 편)':''}</small><p>${yong===ce?'우리 같은 편이잖아. ':''}${(h01(c.dd+'y')<.5?YREP2:YREP)[yong]}</p></div></div><p>${LASTV[ce]}</p><p>${nm==='너'?'':nm+', '}오늘 이야기 중에 "맞아, 나 그래" 싶은 게 하나라도 있었다면, 그건 네가 그만큼 혼자 애쓰며 살아왔다는 뜻이야. 여기까지 잘 왔어. 앞으로는 조금 덜 애써도 돼. 내가 네 안에서 계속 같이 있을게.</p><p class="sign">— 너의 ${me}${bat(me)?'이':'가'}</p>`);
   if(!$('sum').querySelector('.shead'))$('sum').insertAdjacentHTML('afterbegin',`<p class="shead">${head}</p>`);
-  const paid=PAY.has('story')||PAY.has('dw');
+  const paid=PAY.has('story')||PAY.has('dw');if(!paid)payRestore(()=>hasCard()&&isCurCard(c)&&!(PAY.has('story')||PAY.has('dw'))?[PAY.key('story')]:null,()=>{if(isCurCard(c))storyRender(c)});
   const dwT=(()=>{const L=daewoon(c),cu=L.find(x=>x.cur),up=L.find(x=>good2(A,x)>=2&&x.age>(cu?cu.age:0));return up?`인생에서 손꼽히는 순풍이 ${up.age}살에 불어와. 지금 네 계절이 뭔지, 언제 달리고 언제 버텨야 하는지 다 펼쳐 줄게.`:`지금 네가 어떤 계절을 지나고 있는지, 언제 달리고 언제 버텨야 하는지 다 펼쳐 줄게.`})();
   const lock=`<section class="slock"><div class="slfade">${part(2,'🔁',`네가 자꾸 같은 데서 넘어지는 이유: ${P.t}`,`<p>이런 장면, 익숙하지?</p><p>${P.scene}</p>`)}</div>
    <div class="slcard"><p class="kick">여기까지가 첫 이야기야</p><h3>${nm==='너'?'':nm+', '}진짜 이야기는 지금부터야</h3><ul>
@@ -1646,6 +1646,7 @@ function rollKind(c){const force=new URLSearchParams(location.search).get('rare'
   if(h01(c.dd+c.t+todayStr())>=p)return 'n';if(mon&&!lov)return 'm';if(lov&&!mon)return 'l';return h01(todayStr()+c.dd)<0.5?'m':'l'}
 function cardSrc(c,k){return `img/c/${String(c.no).padStart(3,'0')}${k}.webp`}
 let cur=null;
+function isCurCard(c){return c===cur}
 function render(str,t,anim){cur=build(str,t);Object.assign(cur,{mins:FM.mins,gender:FM.g||'M',worry:FM.worry,wchips:FM.chips,real:FM.real||''});const c=cur,el=EL[c.s.e];
   c.kind=rollKind(c);$('cardImg').src=cardSrc(c,c.kind);$('cardImg').alt=`${c.name} 카드`;$('flip').classList.toggle('rare',c.kind!=='n');
   {const mm=new Date().getMonth()+1,lucky=MONEY_M[c.p.s]===mm||LOVE_M[c.p.s]===mm;
@@ -2057,7 +2058,7 @@ const NYGT={
  biz:(m,y)=>`<p>부업이나 내 일을 벌이기 좋은 달은 <b>${m[0]}</b>, 첫 매출이나 반응을 기대할 만한 달은 <b>${m[1]}</b>이야.</p><p>${['식신','상관','편재'].includes(y)?'올해는 네 재주를 바깥에 내놓으면 돈이 되는 해야. 완벽하게 준비될 때까지 기다리지 말고 작게라도 먼저 팔아 봐.':'올해는 크게 벌이기보다 작게 실험하는 해야. 회사를 그만두지 말고, 퇴근 후나 주말에 시험 삼아 해 보면서 반응을 봐.'} 동업 제안이 오면 돈 나누는 방식부터 글로 남겨 둬.</p>`};
 function nyMeRender(){const box=$('nyMe');if(!box)return;
   if(!cur||!hasCard()){box.innerHTML=`<div class="panel nyup"><small>2027 정미년 신년운세</small><b>내 생일로 보는 2027년 열두 달</b><p class="note" style="margin:0 0 12px">카드를 먼저 뽑으면, 내 정령이 2027년을 달마다 풀어 줘요.</p><button type="button" class="btn" data-nav="draw">카드 뽑으러 가기</button></div>`;return}
-  const c=cur,A=c.A||analyze(c.sj,c.gender),si=c.p.s,nk=NICK[si],y=tenGod(si,3),M=nyMonths(c),paid=PAY.has('ny'),nm=callName(myNick()),q=t=>`<blockquote class="sq">${t}</blockquote>`;
+  const c=cur,A=c.A||analyze(c.sj,c.gender),si=c.p.s,nk=NICK[si],y=tenGod(si,3),M=nyMonths(c),paid=PAY.has('ny')||(payRestore([PAY.key('ny')],nyMeRender),false),nm=callName(myNick()),q=t=>`<blockquote class="sq">${t}</blockquote>`;
   const part=(no,emo,t,h)=>`<section class="sp"><p class="spn">${emo} ${no}</p><h3>${t}</h3>${h}</section>`;
   const ord=M.slice().sort((a,b)=>b.sc-a.sc||a.k-b.k),top=ord.slice(0,3).sort((a,b)=>a.k-b.k),low=M.slice().sort((a,b)=>a.sc-b.sc||a.k-b.k).slice(0,2).sort((a,b)=>a.k-b.k),best=ord[0];
   const grid=`<div class="y12">${M.map(x=>`<div class="ym${top.includes(x)?' hot':''}${low.includes(x)?' cold':''}"><small>${x.m.replace('2028년 ','28.')}</small><i style="--v:${Math.max(.1,(x.sc-2)/9)}"></i></div>`).join('')}</div><p class="note" style="margin:4px 0 0">막대가 길수록 연애·돈 기운이 같이 올라오는 달 · ★ 달은 기회, 분홍 달은 조심</p>`;
@@ -2174,6 +2175,7 @@ function gungShow(o,scroll){o.sj=saju(o.dd,o.mins);const nm=o.name||'상대';
   // 예전 방식(1회 결제로 전부 열림)으로 산 사람: 처음 보는 한 명에게 그 결제를 옮겨 준다
   if(!PAY.ghas(o)){try{const ok=PAY.key('gung'),v=localStorage.getItem(ok);if(v==='p'||(v==='1'&&!tossLive())){localStorage.setItem(PAY.gkey(o),v);localStorage.removeItem(ok)}}catch(e){}}
   const full=gungRender(cur,o),head=`<h4 class="gh">${esc(myNick())} ${(o.rel||'love')==='love'?'♥':'·'} ${esc(nm)}</h4>${(o.rel||'love')!=='love'?`<p class="note" style="text-align:center;margin:-4px 0 8px">${GRELN[o.rel]}로 본 궁합</p>`:''}`;
+  if(!PAY.ghas(o))payRestore([PAY.gkey(o)],()=>gungShow(o,false));
   if(PAY.ghas(o)){$('gOut').innerHTML=head+full;track('gung_view')}
   else{const i=full.indexOf('<div class="gscore">'),j=full.indexOf('</div></div>',i),tease=i>=0&&j>0?full.slice(i,j+12):'';const pn=nm==='상대'?'그 사람':esc(nm);
     $('gOut').innerHTML=head+tease+`<section class="slock"><div class="slcard"><p class="kick">점수는 여기까지 무료야</p><h3>${pn}${bat(pn)?'과':'와'} 나, 진짜 이야기는 지금부터</h3><ul>
@@ -2309,11 +2311,23 @@ if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWo
 function afterPaid(it){if(it==='ny'){nyGo();nyMeRender();return}if(it==='gung'){const o=lsGet('gungLast',null);go('draw');const d=$('detail');if(d.hidden){d.hidden=false;moreLabel(true);$('moreBtn').setAttribute('aria-expanded','true')}premRender();if(o)setTimeout(()=>gungShow(o,true),250);return}go('draw');const d=$('detail');if(d.hidden){d.hidden=false;$('moreBtn').setAttribute('aria-expanded','true')}
   if(it==='story'){storyRender(cur);moreLabel(true);setTimeout(()=>{const t=$('story').querySelectorAll('.sp')[1];if(t)t.scrollIntoView({block:'start'})},200)}
   else{moreLabel(true);premRender();setTimeout(()=>{const pm=$('pm-'+it);if(pm)pm.scrollIntoView({block:'start'})},200)}}
+
+/* 결제 기록 서버 확인: 홈 화면 앱·다른 브라우저·다른 기기에서도 결제한 내용을 다시 연다.
+   서버엔 생일 원문이 아니라 SHA-256(결제 열쇠)만 보낸다. 같은 열쇠는 한 번만 묻는다. */
+async function ukeyOf(k){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('unppal:'+k));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function payRestore(keys,cb){setTimeout(()=>{try{const k=typeof keys==='function'?keys():keys;if(k&&k.length)payRestore_(k,cb)}catch(e){}},300)}
+function payRestore_(keys,cb){if(!tossLive()||!window.crypto||!crypto.subtle)return;
+  const ks=keys.filter(k=>{try{const v=localStorage.getItem(k);if(v==='p')return false;if(sessionStorage.getItem('rchk_'+k))return false;sessionStorage.setItem('rchk_'+k,'1');return true}catch(e){return false}});
+  if(!ks.length)return;
+  Promise.all(ks.map(ukeyOf)).then(us=>fetch(TOSS.fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA.key},body:JSON.stringify({action:'restore',ukeys:us})}).then(r=>r.json()).then(j=>{
+    if(!j||!j.ok||!Array.isArray(j.found)||!j.found.length)return;let n=0;
+    ks.forEach((k,i)=>{if(j.found.includes(us[i])){try{localStorage.setItem(k,'p');n++}catch(e){}}});
+    if(n){track('pay_restore',{n});payToast('예전에 결제한 내용을 찾아서 다시 열었어요.',true);cb&&cb()}})).catch(()=>{})}
 {const q=new URLSearchParams(location.search),st=q.get('toss');
  if(st){let p=null;try{p=JSON.parse(localStorage.getItem('payPending')||'null')}catch(e){}
   history.replaceState(null,'',location.pathname+'#draw');
   if(st==='ok'&&p&&q.get('orderId')===p.oid){payToast('결제를 확인하는 중이에요…');
-   fetch(TOSS.fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA.key},body:JSON.stringify({paymentKey:q.get('paymentKey'),orderId:p.oid,amount:Number(q.get('amount')),item:p.it})})
+   ukeyOf(p.key).catch(()=>null).then(uk=>fetch(TOSS.fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA.key},body:JSON.stringify({paymentKey:q.get('paymentKey'),orderId:p.oid,amount:Number(q.get('amount')),item:p.it,ukey:uk})}))
     .then(r=>r.json()).then(j=>{if(j&&j.ok){try{localStorage.setItem(p.key,'p');localStorage.removeItem('payPending')}catch(e){}payToast('결제 완료! 바로 열어 드릴게요.',true);track('pay_ok',{it:p.it});luckEarnPay(p.oid);if(evOn())setTimeout(()=>payToast('복주머니 3개를 받았어요! 홈에서 열어 보세요.',true),4500);afterPaid(p.it)}else payToast('결제 승인에 실패했어요. '+((j&&j.message)||'잠시 후 다시 시도해 주세요.'))})
     .catch(()=>payToast('결제 확인 중 연결이 끊겼어요. 결제가 됐다면 문의 메일로 알려 주세요.'))}
   else if(st==='fail')payToast(q.get('message')||'결제가 취소됐어요.');
