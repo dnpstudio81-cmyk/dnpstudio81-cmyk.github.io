@@ -36,6 +36,7 @@ h2{font-size:16px;margin:28px 0 10px;color:var(--gold)}
 .kpi span{color:var(--sub);font-size:12px}
 .kpi.alert{border-color:var(--gold)}
 @media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.prod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:2px}.prod small{color:var(--sub);font-size:13px}.prod b{font-size:26px}.prod b i{font-style:normal;font-size:14px;margin-left:2px;color:var(--sub)}.prod span{font-size:12.5px;color:var(--sub)}.prod .sub{font-size:12px}@media(max-width:640px){.prods{gap:6px}.prod{padding:10px 8px;text-align:center}.prod small{font-size:11.5px;letter-spacing:-.3px}.prod b{font-size:24px}.prod span{font-size:11px}.prod .sub{font-size:10.5px}}
 /* table */
 .tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
 .tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -89,8 +90,12 @@ h2{font-size:16px;margin:28px 0 10px;color:var(--gold)}
     <div class="kpi" id="kRepBox"><small>카드 광장 신고</small><b id="kRep">-</b><span id="kRepSub"></span></div>
   </div>
 
+  <h2>유료 콘텐츠 이용</h2>
+  <div class="prods" id="prods"></div>
+  <p class="note" id="prodNote">결제 승인 완료 기준 건수예요.</p>
+
   <h2>일별 현황</h2>
-  <div class="scroll"><table class="tbl" id="dTbl"><thead><tr><th>날짜</th><th>방문자</th><th>카드 뽑기</th><th>이야기 열기</th><th>결제</th><th>매출</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="tbl" id="dTbl"><thead><tr><th>날짜</th><th>방문자</th><th>카드 뽑기</th><th>이야기 열기</th><th>사주</th><th>궁합</th><th>신년</th><th>결제</th><th>매출</th></tr></thead><tbody></tbody></table></div>
   <p class="note">방문자는 하루 기준 중복 없는 기기 수예요. 매출은 승인 완료 기준이라, 토스에서 취소한 결제는 토스 관리자에서 따로 확인하세요.</p>
 
   <div class="tabs" role="tablist">
@@ -133,8 +138,11 @@ function render(d){
   $('kFbBox').classList.toggle('alert',unseen>0);
   $('kRep').textContent=num(s.reports)+'건';$('kRepSub').textContent='최근 50건 기준';$('kRepBox').classList.toggle('alert',s.reports>0);
   $('tFb').textContent=unseen?`(${unseen})`:'';$('tRep').textContent=s.reports?`(${s.reports})`:'';
+  const P=[['story','내 사주 이야기','📖'],['gung','궁합 보기','💞'],['ny','2027 신년운세','🎆']],tot=k=>days.reduce((a,x)=>a+(+x[k]||0),0),has=days.some(x=>'story' in x);
+  $('prods').innerHTML=P.map(([k,n,e])=>`<div class="prod"><small>${e} ${n.replace('2027 ','').replace('내 사주 이야기','사주 이야기')}</small><b>${num(s[k])}<i>건</i></b><span>오늘 · ${won((+s[k]||0)*990)}</span><span class="sub">어제 ${num(y[k])}건 · ${days.length}일 ${num(tot(k))}건</span></div>`).join('');
+  $('prodNote').textContent=has?`결제 승인 완료 기준 건수예요. 최근 ${days.length}일 합계: 사주 ${num(tot('story'))} · 궁합 ${num(tot('gung'))} · 신년 ${num(tot('ny'))}건`:'서버 함수가 아직 예전 버전이라 상품별 건수가 안 나와요. admin-stats를 다시 배포하면 보여요.';
   const mx=Math.max(1,...days.map(x=>+x.visitors||0));
-  $('dTbl').tBodies[0].innerHTML=days.length?days.map(x=>`<tr class="${x.day===d.today?'today':''}"><td>${esc(x.day.slice(5).replace('-','/'))}${x.day===d.today?' (오늘)':''}</td><td><span class="bar" style="width:${Math.round(40*(+x.visitors||0)/mx)}px"></span>${num(x.visitors)}</td><td>${num(x.drew_card)}</td><td>${num(x.opened_story)}</td><td>${num(x.orders)}</td><td>${won(x.revenue)}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:var(--sub)">아직 기록이 없어요</td></tr>';
+  $('dTbl').tBodies[0].innerHTML=days.length?days.map(x=>`<tr class="${x.day===d.today?'today':''}"><td>${esc(x.day.slice(5).replace('-','/'))}${x.day===d.today?' (오늘)':''}</td><td><span class="bar" style="width:${Math.round(40*(+x.visitors||0)/mx)}px"></span>${num(x.visitors)}</td><td>${num(x.drew_card)}</td><td>${num(x.opened_story)}</td><td>${num(x.story)}</td><td>${num(x.gung)}</td><td>${num(x.ny)}</td><td>${num(x.orders)}</td><td>${won(x.revenue)}</td></tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:var(--sub)">아직 기록이 없어요</td></tr>';
   $('lFb').innerHTML=fb.length?fb.map(f=>{const mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contact||'');return `<div class="item ${f.id>seen?'new':''}"><div class="msg">${esc(f.msg)}</div><div class="info"><span>#${f.id}</span><span>${kst(f.created_at)}</span><span>화면: ${esc(f.page||'-')}</span>${f.contact?(mail?`<a href="mailto:${esc(f.contact)}?subject=${encodeURIComponent('[운빨카드] 보내주신 의견에 답변드려요')}">답장: ${esc(f.contact)}</a>`:`<span>연락처: ${esc(f.contact)}</span>`):'<span>답변 메일 없음</span>'}</div></div>`}).join(''):'<div class="empty">아직 받은 의견이 없어요</div>';
   if(fb.length)ls.set('admFbSeenNext',String(Math.max(...fb.map(f=>f.id))));
   const rp=d.reports||[];
