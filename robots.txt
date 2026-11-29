@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /promo/
+
+Sitemap: https://unppal.com/sitemap.xml
