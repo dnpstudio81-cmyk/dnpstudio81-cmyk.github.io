@@ -1234,22 +1234,25 @@ function gungRender(c,o){const A=c.A,B=analyze(o.sj,o.gender),a=c.p.s,b=o.sj.d[0
    <p class="sign">— 둘을 응원하는 ${me}${bat(me)?'이':'가'}</p></div>`}
 
 /* ===== 결제 (990원) ===== */
-const PAYITEMS={story:{t:'내 사주 이야기 전체',d:'넘어지는 이유 · 연애할 때의 너 · 일과 돈 · 10년마다 바뀌는 계절(대운) · 사람 사이의 너 · 정령이 남기는 말까지 한 번에'},gung:{t:'궁합 보기',d:'처음 끌린 이유 · 서로에게 어떤 사람인지 · 같이 지낼 때 · 싸울 때 화해법 · 둘의 2027년까지, 두 사람 사주를 나란히 놓고 이야기로 풀어 드려요'},dw:{t:'대운 보기',d:'10년 단위 인생 흐름 9구간과 상승기·주의기 해설'},ny:{t:'2027 신년운세',d:'열두 달 이야기 · 세 번의 기회와 조심할 두 달 · 2027년 연애·돈·일 · 10년 계절 속 2027년 · 행운 처방 · 신년 편지'}};
+const PAYITEMS={story:{t:'내 사주 이야기 전체',d:'넘어지는 이유 · 연애할 때의 너 · 일과 돈 · 10년마다 바뀌는 계절(대운) · 사람 사이의 너 · 정령이 남기는 말까지 한 번에'},gung:{t:'궁합 보기 (1명)',d:'상대 한 명 기준 · 처음 끌린 이유 · 서로에게 어떤 사람인지 · 같이 지낼 때 · 싸울 때 화해법 · 둘의 2027년까지, 두 사람 사주를 나란히 놓고 이야기로 풀어 드려요'},dw:{t:'대운 보기',d:'10년 단위 인생 흐름 9구간과 상승기·주의기 해설'},ny:{t:'2027 신년운세',d:'열두 달 이야기 · 세 번의 기회와 조심할 두 달 · 2027년 연애·돈·일 · 10년 계절 속 2027년 · 행운 처방 · 신년 편지'}};
 const PAY={price:990,live:false,
   key(it){return 'paid_'+it+'_'+(cur?cur.dd+(cur.mins??'')+cur.gender:'')},
   has(it){try{const v=localStorage.getItem(PAY.key(it));return v==='p'||(v==='1'&&!tossLive())}catch(e){return false}},
-  grant(it){try{localStorage.setItem(PAY.key(it),'1')}catch(e){}},
-  buy(it,done){const P=PAYITEMS[it];const m=$('payModal');$('payT').textContent=P.t;$('payD').textContent=P.d;$('payMsg').textContent='';m.hidden=false;
+  grant(it,k){try{localStorage.setItem(k||PAY.key(it),'1')}catch(e){}},
+  gkey(o){return PAY.key('gung')+'_'+o.dd+(o.mins??'')+o.gender},
+  gany(){try{const k=PAY.key('gung');return Object.keys(localStorage).some(x=>x===k||x.startsWith(k+'_'))}catch(e){return false}},
+  ghas(o){const v=(()=>{try{return localStorage.getItem(PAY.gkey(o))}catch(e){return null}})();return v==='p'||(v==='1'&&!tossLive())},
+  buy(it,done,xk){const P=PAYITEMS[it];const m=$('payModal');$('payT').textContent=P.t;$('payD').textContent=P.d;$('payMsg').textContent='';m.hidden=false;
     const live=tossLive();$('tossBox').hidden=!live;PAY.w=null;
     if(live){$('payGo').disabled=true;$('tossPM').innerHTML='';$('tossAG').innerHTML='';$('payMsg').textContent='결제 수단을 불러오는 중이에요…';
       tossLoad().then(async()=>{const tp=TossPayments(TOSS.ck);if(/_gck_/.test(TOSS.ck)){const w=tp.widgets({customerKey:TossPayments.ANONYMOUS});await w.setAmount({currency:'KRW',value:PAY.price});await Promise.all([w.renderPaymentMethods({selector:'#tossPM',variantKey:'DEFAULT'}),w.renderAgreement({selector:'#tossAG',variantKey:'AGREEMENT'})]);PAY.w=w}else{const pm=tp.payment({customerKey:TossPayments.ANONYMOUS});PAY.w={requestPayment:o=>pm.requestPayment({method:'CARD',amount:{currency:'KRW',value:PAY.price},...o})};$('tossBox').hidden=true}$('payGo').disabled=false;$('payMsg').textContent=''}).catch(()=>{$('payMsg').textContent='결제창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'})}
-    $('payGo').onclick=async()=>{if(live){if(!PAY.w)return;const oid=it+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('payPending',JSON.stringify({it,oid,key:PAY.key(it),t:Date.now()}))}catch(e){}
+    $('payGo').onclick=async()=>{if(live){if(!PAY.w)return;const oid=it+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('payPending',JSON.stringify({it,oid,key:xk||PAY.key(it),t:Date.now()}))}catch(e){}
         try{await PAY.w.requestPayment({orderId:oid,orderName:'운빨카드 '+P.t,successUrl:location.origin+'/?toss=ok',failUrl:location.origin+'/?toss=fail'})}catch(e){$('payMsg').textContent=(e&&e.message)||'결제가 취소됐어요.'}}
-      else{$('payMsg').textContent='정식 오픈 전 테스트 기간이라 실제 결제 없이 열려요.';setTimeout(()=>{PAY.grant(it);m.hidden=true;done()},900)}};
+      else{$('payMsg').textContent='정식 오픈 전 테스트 기간이라 실제 결제 없이 열려요.';setTimeout(()=>{PAY.grant(it,xk);m.hidden=true;done()},900)}};
     $('payX').onclick=()=>{m.hidden=true}}};
 function premRender(){const c=cur;if(!c||!c.A)return;
-  for(const it of ['gung','dw','ny']){const box=$('pm-'+it),open=PAY.has(it);box.classList.toggle('open',open);
-    box.querySelector('.pbtn').textContent=open?'열림 ✓':`${PAY.price}원 · 열기`;
+  for(const it of ['gung','dw','ny']){const box=$('pm-'+it),open=it==='gung'||PAY.has(it);box.classList.toggle('open',open&&it!=='gung');
+    box.querySelector('.pbtn').textContent=it==='gung'?`1명 ${PAY.price}원`:open?'열림 ✓':`${PAY.price}원 · 열기`;
     const body=box.querySelector('.pbody');
     if(!open){body.hidden=true;continue}body.hidden=false;
     if(it==='dw')body.innerHTML=dwRender(c);
@@ -1930,7 +1933,7 @@ function todayRender(){const c=cur,A=c.A||analyze(c.sj,c.gender),WD='일월화�
     <div class="fc-ft">운빨카드 · 오늘의 운빨</div></div>`;
   const ew=ELW[y],meters=TDCAT.map(([lb,L],k)=>{const v=t.scores[k],lv=tdLevel(v);return `<div class="tdm"><div class="tdm-h"><span>${lb}</span><b>${v}</b></div><div class="tdm-bar"><i style="width:${v}%"></i></div><p>${tdPick(L[lv],seed+k)}</p></div>`}).join('');
   const rx=[['🍚','오늘의 점심',tdPick(TDRX.food[y][0],seed)],['🍲','오늘의 저녁',tdPick(TDRX.food[y][1],seed+2)],['📍','럭키 장소',tdPick(TDRX.place[y],seed+1)],['🙌','행운을 주는 사람',tdPick(TDRX.person[y],seed+3)],['🎁','행운 아이템',tdPick(TDRX.item[y],seed+4)],['⏱️','1분 운빨 루틴',tdPick(TDRX.act[y],seed+5)]];
-  const paid=PAY.has('ny'),gPaid=PAY.has('gung');
+  const paid=PAY.has('ny'),gPaid=PAY.gany();
   const detail=open?`<div class="tdx">
     <div class="panel tdo"><div class="tdo-h"><img src="${IMG[c.p.s]}" alt=""><div><small>${jo(nk,'이','가')} 본 오늘</small><b>오늘의 운빨 ${t.tot}점</b></div></div>
       <p>${TDOPEN[t.gn]}${t.lucky?` 그리고 오늘은 너한테 필요한 <b>${ew} 기운</b>이 들어오는 길일이야. 미뤄 둔 일이 있으면 오늘 시작해.`:''}</p></div>
@@ -2118,11 +2121,22 @@ $('dexGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 introInit();
 {const q=new URLSearchParams(location.search);chActive=!$('challenge').hidden;if(chActive)go('battle',true);else go(location.hash.slice(1)||'home',true)}
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const it=b.dataset.pay;if(PAY.has(it)){const body=$('pm-'+it).querySelector('.pbody');body.hidden=!body.hidden;return}PAY.buy(it,()=>{premRender();$('pm-'+it).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay]');if(!b)return;const it=b.dataset.pay;if(it==='gung'||PAY.has(it)){const body=$('pm-'+it).querySelector('.pbody');body.hidden=!body.hidden;return}PAY.buy(it,()=>{premRender();$('pm-'+it).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})})});
 const GF={g:'F',cal:'S',ap:0};segBind('gG2','g',v=>GF.g=v);segBind('gCal','c',v=>GF.cal=v);segBind('gAp','ap',v=>GF.ap=+v);
 $('gBd').addEventListener('input',e=>fmtBD(e.target));for(const id of ['gHH','gMM'])$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
 $('gf').addEventListener('submit',e=>{e.preventDefault();const p=parseBD($('gBd').value,GF.cal);if(p.err){$('gErr').textContent=p.err;return}const tm=parseTM(GF.ap,$('gHH').value,$('gMM').value);if(tm.err){$('gErr').textContent=tm.err;return}$('gErr').textContent='';
-  const nm=$('gName').value.trim()||'상대',o={sj:saju(p.d,tm.none?null:tm.mins),gender:GF.g,name:nm,dd:p.d};$('gOut').innerHTML=`<h4 class="gh">${esc(myNick())} ♥ ${esc(nm)}</h4>`+gungRender(cur,o);$('gOut').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})});
+  const nm=$('gName').value.trim()||'상대',o={gender:GF.g,name:nm,dd:p.d,mins:tm.none?null:tm.mins};lsSet('gungLast',o);gungShow(o,true)});
+function gungShow(o,scroll){o.sj=saju(o.dd,o.mins);const nm=o.name||'상대';
+  // 예전 방식(1회 결제로 전부 열림)으로 산 사람: 처음 보는 한 명에게 그 결제를 옮겨 준다
+  if(!PAY.ghas(o)){try{const ok=PAY.key('gung'),v=localStorage.getItem(ok);if(v==='p'||(v==='1'&&!tossLive())){localStorage.setItem(PAY.gkey(o),v);localStorage.removeItem(ok)}}catch(e){}}
+  const full=gungRender(cur,o),head=`<h4 class="gh">${esc(myNick())} ♥ ${esc(nm)}</h4>`;
+  if(PAY.ghas(o)){$('gOut').innerHTML=head+full;track('gung_view')}
+  else{const i=full.indexOf('<div class="gscore">'),j=full.indexOf('</div></div>',i),tease=i>=0&&j>0?full.slice(i,j+12):'';const pn=nm==='상대'?'그 사람':esc(nm);
+    $('gOut').innerHTML=head+tease+`<section class="slock"><div class="slcard"><p class="kick">점수는 여기까지 무료야</p><h3>${pn}${bat(pn)?'과':'와'} 나, 진짜 이야기는 지금부터</h3><ul>
+     <li><b>💞 처음 끌린 이유</b><span>둘의 기운이 서로 어떻게 당기는지</span></li><li><b>🪞 서로에게 어떤 사람인지</b><span>같이 지낼 때 모습까지</span></li><li><b>⚡ 싸울 때 화해법</b><span>자주 부딪히는 이유와 푸는 방법</span></li><li><b>🗓️ 둘의 2027년</b><span>내년에 둘 사이가 어떻게 흘러가는지</span></li></ul>
+     <button type="button" class="btn" id="gPay">${PAY.price}원으로 ${pn}${bat(pn)?'과':'와'}의 궁합 보기</button><p class="note" style="margin:8px 0 0;text-align:center">궁합은 한 사람마다 따로 열려요 · 한 번 열면 이 기기에서 계속 볼 수 있어요</p></div></section>`;
+    $('gPay').onclick=()=>{track('gung_pay_open');lsSet('gungLast',o);PAY.buy('gung',()=>gungShow(o,true),PAY.gkey(o))}}
+  if(scroll)$('gOut').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}
 $('payModal').addEventListener('click',e=>{if(e.target.id==='payModal')$('payModal').hidden=true});
 
 document.addEventListener('click',e=>{const t=e.target;
@@ -2153,7 +2167,7 @@ $('nyUpBtn').addEventListener('click',()=>{if(!cur){go('draw');return}const paid
   if(paid){nyGo();return}PAY.buy('ny',()=>{nyUpRender();nyGo()})});
 document.addEventListener('click',e=>{if(e.target.closest('[data-nyg]')){track('story_to_ny');nyGo()}});
 $('hmGung').addEventListener('click',()=>{if(!hasCard()){go('draw');return}go('draw');const d=$('detail');if(d.hidden){d.hidden=false;moreLabel(true);$('moreBtn').setAttribute('aria-expanded','true')}
-  const pm=$('pm-gung');setTimeout(()=>{pm.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});if(!PAY.has('gung'))pm.classList.add('flash')},120);setTimeout(()=>pm.classList.remove('flash'),2200)});
+  const pm=$('pm-gung');setTimeout(()=>{pm.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});if(!PAY.gany())pm.classList.add('flash')},120);setTimeout(()=>pm.classList.remove('flash'),2200)});
 
 /* ===== 지표·의견 보내기 (개인정보 없이 익명 방문자 ID만) ===== */
 const VID=(()=>{try{let v=localStorage.getItem('vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('vid',v)}return v}catch(e){return 'nv'}})();
@@ -2165,10 +2179,10 @@ function track(ev,meta){try{if(localStorage.getItem('notrack')==='1')return}catc
 $('f').addEventListener('submit',()=>setTimeout(()=>{if(!$('err').textContent&&cur)track('draw',{time:cur.mins!=null?1:0,worry:cur.worry?1:0})},0));
 $('moreBtn').addEventListener('click',()=>{if(!$('detail').hidden)track('story_open')});
 {const _share=share;share=async function(o,msg){track('share',{k:o.x?'exchange':o.code?'card':'site'});return _share(o,msg)}}
-{const _buy=PAY.buy;PAY.buy=function(it,done){PAY._it=it;track('pay_open',{it,live:tossLive()?1:0});return _buy.call(PAY,it,()=>{if(!tossLive())track('unlock_free',{it});done()})}}
+{const _buy=PAY.buy;PAY.buy=function(it,done,xk){PAY._it=it;track('pay_open',{it,live:tossLive()?1:0});return _buy.call(PAY,it,()=>{if(!tossLive())track('unlock_free',{it});done()},xk)}}
 $('payGo').addEventListener('click',()=>{if(tossLive())track('pay_req',{it:PAY._it})});
 {const _go=go;go=function(n,h){try{const k='sv_'+n;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');track('screen',{n})}}catch(e){}return _go(n,h)}}
-$('gf').addEventListener('submit',()=>setTimeout(()=>{if(PAY.has('gung'))track('gung_view')},0));
+
 /* 의견 보내기 */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-fb]'))return;$('fbNote').textContent='';$('fbModal').hidden=false;setTimeout(()=>$('fbMsg').focus(),50)});
 $('fbX').onclick=()=>{$('fbModal').hidden=true};
@@ -2248,7 +2262,7 @@ $('a2Hide').addEventListener('click',()=>{lsSet('a2hide',Date.now());$('hmApp').
 $('a2X').addEventListener('click',()=>{$('a2Modal').hidden=true});
 a2Show();
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
-function afterPaid(it){if(it==='ny'){nyGo();nyMeRender();return}go('draw');const d=$('detail');if(d.hidden){d.hidden=false;$('moreBtn').setAttribute('aria-expanded','true')}
+function afterPaid(it){if(it==='ny'){nyGo();nyMeRender();return}if(it==='gung'){const o=lsGet('gungLast',null);go('draw');const d=$('detail');if(d.hidden){d.hidden=false;moreLabel(true);$('moreBtn').setAttribute('aria-expanded','true')}premRender();if(o)setTimeout(()=>gungShow(o,true),250);return}go('draw');const d=$('detail');if(d.hidden){d.hidden=false;$('moreBtn').setAttribute('aria-expanded','true')}
   if(it==='story'){storyRender(cur);moreLabel(true);setTimeout(()=>{const t=$('story').querySelectorAll('.sp')[1];if(t)t.scrollIntoView({block:'start'})},200)}
   else{moreLabel(true);premRender();setTimeout(()=>{const pm=$('pm-'+it);if(pm)pm.scrollIntoView({block:'start'})},200)}}
 {const q=new URLSearchParams(location.search),st=q.get('toss');
