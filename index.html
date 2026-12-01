@@ -2253,7 +2253,7 @@ const kday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 function evOn(){const d=kday();let t=false;try{t=localStorage.getItem('evtest')==='1'}catch(e){}return t||(d>=EVT.start&&d<=EVT.end)}
 function lk(){const o=lsGet('lucky',null)||{};o.free=o.free||{};o.paid=o.paid||[];o.bag=o.bag||0;o.opened=o.opened||0;return o}
 function lkSave(o){try{localStorage.setItem('lucky',JSON.stringify(o))}catch(e){}luckUI()}
-function luckEarnFree(){if(!evOn())return;const o=lk(),d=kday();if(o.free[d])return;o.free[d]=1;o.bag+=1;lkSave(o);payToast('복주머니 1개를 받았어요! 홈에서 열어 보세요.',true)}
+function luckEarnFree(){if(!evOn())return;const o=lk(),d=kday();if(o.free[d])return;o.free[d]=1;o.bag+=1;lkSave(o);luckUI()}
 function luckEarnPay(oid){if(!evOn()||!oid)return;const o=lk();if(o.paid.some(p=>p.oid===oid))return;o.paid.push({oid,n:3});o.bag+=3;lkSave(o)}
 const LUCKW=['2027년엔 미뤄 둔 연락 하나가 좋은 소식으로 돌아와.','올해 네 운은 아침에 강해. 중요한 결정은 오전에.','새로 산 물건 하나가 행운의 부적이 돼 줄 거야.','네가 먼저 건넨 칭찬이 큰 기회가 되어 돌아와.','봄이 오기 전에 정리한 것만큼 새 자리가 생겨.','올해는 "좋아"라고 대답한 일들이 길을 열어 줘.','오래 고민한 그 일, 2027년엔 시작해도 돼.','한 사람과의 깊은 대화가 올해 방향을 바꿔.','물 가까운 곳에서 좋은 생각이 떠올라.','작게 모은 돈이 생각보다 크게 불어나는 해야.','올해 네 편이 되어 줄 사람이 이미 곁에 있어.','잃어버린 줄 알았던 것이 다시 돌아오는 해야.','몸을 먼저 챙기면 운이 따라와. 잠부터 챙겨.','낯선 곳에서 반가운 인연을 만날 수 있어.','올해는 거절하는 용기가 행운을 지켜 줘.','네 재주를 알아봐 주는 사람이 나타나.','시작은 작아도 끝이 큰 일이 하나 들어와.','웃음이 많은 자리에 네 복이 모여 있어.','2027년의 너는 지금보다 훨씬 단단해.','오늘 연 복주머니처럼, 올해는 기분 좋은 깜짝 소식이 많을 거야.'];
 const POUCH=`<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M60 22c-9 0-16 4-18 9h36c-2-5-9-9-18-9z" fill="#c8901e"/><path d="M38 34c-20 14-28 40-22 62 5 18 24 28 44 28s39-10 44-28c6-22-2-48-22-62z" fill="#c83a3a"/><path d="M38 34h44l-6 8H44z" fill="#a52a2a"/><path d="M30 46c6 3 12 4 18 2M90 46c-6 3-12 4-18 2" stroke="#e8c46a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="40" r="6" fill="#e8c46a"/><path d="M56 44l-8 16M64 44l8 16" stroke="#e8c46a" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="86" r="19" fill="#f6dc8e"/><text x="60" y="94" text-anchor="middle" font-size="22" font-weight="700" fill="#a52a2a" font-family="Gowun Batang,serif">복</text></svg>`;
@@ -2336,7 +2336,7 @@ function payRestore_(keys,cb){if(!tossLive()||!window.crypto||!crypto.subtle)ret
   history.replaceState(null,'',location.pathname+'#draw');
   if(st==='ok'&&p&&q.get('orderId')===p.oid){payToast('결제를 확인하는 중이에요…');
    ukeyOf(p.key).catch(()=>null).then(uk=>fetch(TOSS.fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPA.key},body:JSON.stringify({paymentKey:q.get('paymentKey'),orderId:p.oid,amount:Number(q.get('amount')),item:p.it,ukey:uk})}))
-    .then(r=>r.json()).then(j=>{if(j&&j.ok){try{localStorage.setItem(p.key,'p');localStorage.removeItem('payPending')}catch(e){}payToast('결제 완료! 바로 열어 드릴게요.',true);track('pay_ok',{it:p.it});luckEarnPay(p.oid);if(evOn())setTimeout(()=>payToast('복주머니 3개를 받았어요! 홈에서 열어 보세요.',true),4500);afterPaid(p.it)}else payToast('결제 승인에 실패했어요. '+((j&&j.message)||'잠시 후 다시 시도해 주세요.'))})
+    .then(r=>r.json()).then(j=>{if(j&&j.ok){try{localStorage.setItem(p.key,'p');localStorage.removeItem('payPending')}catch(e){}payToast('결제 완료! 바로 열어 드릴게요.',true);track('pay_ok',{it:p.it});luckEarnPay(p.oid);afterPaid(p.it)}else payToast('결제 승인에 실패했어요. '+((j&&j.message)||'잠시 후 다시 시도해 주세요.'))})
     .catch(()=>payToast('결제 확인 중 연결이 끊겼어요. 결제가 됐다면 문의 메일로 알려 주세요.'))}
   else if(st==='fail')payToast(q.get('message')||'결제가 취소됐어요.');
  }}
