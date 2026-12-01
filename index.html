@@ -487,7 +487,7 @@ footer .legal{margin-top:10px;font-size:13px}footer .legal a{color:inherit;displ
 .gsub{margin:10px 0 0;font:700 14px "Gowun Batang",serif;letter-spacing:.12em;color:rgba(247,243,234,.85);animation:fadeup .6s 1.4s both}
 @keyframes fadeup{from{opacity:0;transform:translateY(8px)}}
 .home.shake{animation:shake .35s .55s}@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
-.home .stagec{height:min(52vh,430px)}.home.open .stagec{height:min(34vh,290px)}
+.home .stagec{height:min(52vh,430px)}.home.open .stagec{height:min(34vh,290px)}.home.open .stagec{height:min(20vh,160px);margin-top:4px}.fan{position:absolute;left:50%;bottom:0;width:0;height:100%;opacity:0;pointer-events:none;transition:opacity .5s .1s}.home.open .fan{opacity:1}.home.open .hero2,.home.open .track,.home.open .spark{visibility:hidden}.fan .fc{position:absolute;left:0;bottom:14%;height:78%;aspect-ratio:9/8;overflow:hidden;border-radius:12px;transform-origin:50% 260%;transform:translateX(-50%) translateX(var(--x)) rotate(var(--r));filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}.fan .fc img{width:100%;display:block}
 .home.open .gword{font-size:clamp(44px,13vw,64px)}.home .gword{transition:font-size .5s}
 @media (prefers-reduced-motion:reduce){.rays,.gword,.gword::after,.gseal,.gband,.gband::after,.gsub,.orn,.home.shake{animation:none!important}}
 .gseal{width:54px!important;height:54px!important;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;gap:0;padding:5px;box-sizing:border-box;font-size:17px!important;line-height:1;border-radius:7px!important;box-shadow:inset 0 0 0 2px #ffd77a,0 4px 12px rgba(0,0,0,.5)!important;border:2px solid #b0392b!important;left:-38px!important}.gseal i{font-style:normal;font-weight:700;letter-spacing:0}
@@ -579,7 +579,7 @@ input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:clip}
     <p class="orn"><i></i><span>천운 · 지운 · 인운</span><i></i></p>
     <h1 class="gt"><span class="gseal" aria-hidden="true"><i>사</i><i>주</i><i>팔</i><i>자</i></span><span class="gword" data-t="운빨카드">운빨카드</span><span class="gband"><b>BATTLE</b></span></h1>
     <p class="gsub">타고난 기운이 카드가 된다</p></div>
-  <div class="stagec" aria-hidden="true"><div class="track" id="track"></div><div class="hero2" id="hero2"><img id="heroImg" alt=""><i class="sweep"></i></div><div class="spark" id="spark"></div></div>
+  <div class="stagec" aria-hidden="true"><div class="track" id="track"></div><div class="hero2" id="hero2"><img id="heroImg" alt=""><i class="sweep"></i></div><div class="spark" id="spark"></div><div class="fan" id="fan"></div></div>
   <p class="herocap" id="heroCap">오늘의 카드 · 복주머니 품은 태양 탐험가 「해랑이」</p>
   <button type="button" class="tap" id="tap">화면을 누르면 시작</button>
   <nav class="hmenu" id="hmenu" aria-label="메인 메뉴">
@@ -1916,7 +1916,7 @@ window.addEventListener('popstate',()=>go(location.hash.slice(1)||'home',true));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){e.preventDefault();go(b.dataset.nav)}});
 /* intro */
 function introInit(){if(!RM()){const h=$('scr-home');h.classList.add('shake');setTimeout(()=>h.classList.remove('shake'),1200)}const T=["145m", "048n", "126n", "114n", "087n", "079n", "081n", "136n", "103n", "130n", "052n", "034n", "029n", "066n", "011n", "033m"];
-  const tr=$('track'),sc=document.querySelector('.stagec');tr.innerHTML=T.map((f,i)=>`<img src="img/t/${f}.webp" alt="" decoding="async" style="--r:${(i%2?1:-1)*(3+i%4)}deg">`).join('');$('heroImg').src='img/c/033m.webp';
+  const tr=$('track'),sc=document.querySelector('.stagec');tr.innerHTML=T.map((f,i)=>`<img src="img/t/${f}.webp" alt="" decoding="async" style="--r:${(i%2?1:-1)*(3+i%4)}deg">`).join('');$('heroImg').src='img/c/033m.webp';$('fan').innerHTML=['079','126','033','145','052'].map((f,i)=>`<span class="fc" style="--x:${(i-2)*50}px;--r:${(i-2)*9}deg;z-index:${i===2?5:4-Math.abs(i-2)}"><img src="img/c/${f}m.webp" alt="" decoding="async"></span>`).join('');
   $('spark').innerHTML=Array.from({length:18},(_,i)=>{const a=i/18*Math.PI*2,d=120+(i%3)*40;return `<i style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px"></i>`}).join('');
   const run=()=>{const w=tr.firstElementChild.getBoundingClientRect().width+14,n=T.length;tr.style.transform=`translate(${-w/2}px,-50%)`;
     if(RM()||!tr.animate){sc.classList.add('land');return}sc.classList.add('blur');
@@ -2296,7 +2296,7 @@ A2.and=/Android/i.test(A2.ua);
 A2.stand=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();A2.ev=e;a2Show()});
 addEventListener('appinstalled',()=>{track('a2hs_ok',{});lsSet('a2done',1);$('hmApp').hidden=true;payToast('홈 화면에 추가됐어요! 이제 아이콘으로 들어오세요.',true)});
-function a2Show(){const b=$('hmApp');if(!b)return;
+function a2Show(){const b=$('hmApp');if(!b)return;b.hidden=true;return;
   if(A2.stand()||lsGet('a2done',0)){b.hidden=true;return}
   const h=+lsGet('a2hide',0);if(h&&Date.now()-h<14*864e5){b.hidden=true;return}
   if(!(A2.ios||A2.and||A2.ev)){b.hidden=true;return}
