@@ -1822,7 +1822,8 @@ function runTour(){const rows=[...document.querySelectorAll('.trow')];$('tErr').
   $('tRes').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function cur0(){return cur}
 function loadKakao(){if(!KAKAO_KEY||window.Kakao)return;const sc=document.createElement('script');sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.2/kakao.min.js';sc.integrity='sha384-zt/G7/KfaRQ9dT/QIkS0ujMtzouJqzuSJcXVQu50x0rl/+mD1dc70AeOejVbMD9E';sc.crossOrigin='anonymous';sc.onload=()=>{try{Kakao.init(KAKAO_KEY)}catch(e){}};document.head.appendChild(sc)}
-function code(x){return x.d.replace(/-/g,'')+x.t}
+function code(x){try{const [y,m,d]=x.d.split('-').map(Number),days=Math.round((Date.UTC(y,m-1,d)-Date.UTC(1900,0,1))/864e5),tb=(x.t[0]==='E'?8:0)+(x.t[1]==='N'?4:0)+(x.t[2]==='T'?2:0)+(x.t[3]==='J'?1:0),n=((days*16+tb)^0x5A3C9)>>>0;return 'u'+n.toString(36)+(n%31).toString(36)}catch(e){return x.d.replace(/-/g,'')+x.t}}
+function uncode(f){if(!f||!/^u[0-9a-z]{3,9}$/.test(f))return f;const b=f.slice(1,-1),n=parseInt(b,36);if(!(n>=0)||(n%31).toString(36)!==f.slice(-1))return '';const v=(n^0x5A3C9)>>>0,days=Math.floor(v/16),tb=v%16,dt=new Date(Date.UTC(1900,0,1)+days*864e5),p2=k=>String(k).padStart(2,'0');return dt.getUTCFullYear()+p2(dt.getUTCMonth()+1)+p2(dt.getUTCDate())+(tb&8?'E':'I')+(tb&4?'N':'S')+(tb&2?'T':'F')+(tb&1?'J':'P')}
 function b64u(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function share(o,msg){const url=SITE+(o.q?o.q:o.code?'?f='+o.code+(o.n?'&n='+encodeURIComponent(o.n):'')+(o.x?'&x=1':''):'');
   if(window.Kakao&&Kakao.isInitialized&&Kakao.isInitialized()){try{Kakao.Share.sendDefault({objectType:'feed',content:{title:o.title,description:o.desc,imageUrl:SITE+'img/share/'+(o.img||'og-v2')+'.jpg',link:{mobileWebUrl:url,webUrl:url}},buttons:[{title:o.btn,link:{mobileWebUrl:url,webUrl:url}}]});return}catch(e){}}
@@ -1859,7 +1860,7 @@ try{const s=JSON.parse(localStorage.getItem('giun')||'null');if(s&&valid(s.d)&&T
   if(s.g){FM.g=s.g;segSet('gSeg','g',s.g)}if(typeof s.mins==='number'){FM.mins=s.mins;const h=Math.floor(s.mins/60),m=s.mins%60;FM.ap=h>=12?12:0;segSet('apSeg','ap',FM.ap);$('tHH').value=String(h%12||12);$('tMM').value=String(m).padStart(2,'0')}else if(s.mins===null)$('tUnk').checked=true;
   type=sajuType(s.d).split('');if(s.real){FM.real=s.real;$('realT').value=s.real}window.__restored=!!s.g}}catch(e){}
 $('cT').innerHTML='<option value="">유형을 골라 주세요</option>'+TYK.map(k=>`<option value="${k}">${k} · ${TY[k][0]}</option>`).join('');fillDate('cd','1996-08-02');upDate('cd',false,'내 생년월일 예: 1996.08.02');
-{const q=new URLSearchParams(location.search),f=q.get('f'),m=f&&f.match(/^(\d{4})(\d{2})(\d{2})([EI][SN][TF][JP])$/);
+{const q=new URLSearchParams(location.search),f=uncode(q.get('f')),m=f&&f.match(/^(\d{4})(\d{2})(\d{2})([EI][SN][TF][JP])$/);
  if(m&&valid(`${m[1]}-${m[2]}-${m[3]}`)){const od=`${m[1]}-${m[2]}-${m[3]}`,on=(q.get('n')||'친구').slice(0,10),ox=build(od,sajuType(od));
   friendAdd(on,f,ox);if(q.get('x')==='1'){window.__ex={on,ox};}else{setD('d2',od);$('t2').value=ox.t;$('n2').value=on;$('challenge').hidden=false;$('chT').textContent=`${on}님이 운세 대결을 신청했어요`;
   const o=$('chOpp');o.style.setProperty('--el',EL[ox.s.e].c);o.innerHTML=slotHTML(ox,on)}}}
