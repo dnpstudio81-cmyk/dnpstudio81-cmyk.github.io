@@ -2132,8 +2132,16 @@ function dexView(t){const c=mkCard(dexSi,t),has=dexGet().has(c.no);const ab=abil
 const SUPA={url:'https://jbybooahbsiihvxenkyz.supabase.co',key:'sb_publishable_BASj3EaH-g28SxsMz9C4oQ_y1mwS8_1'};
 const SH_=(json)=>{const h={apikey:SUPA.key};if(!SUPA.key.startsWith('sb_'))h.Authorization='Bearer '+SUPA.key;if(json){h['Content-Type']='application/json';h.Prefer='return=minimal'}return h};
 const plOnline=()=>!!(SUPA.url&&SUPA.key);
-const BAD=['시발','씨발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','좆','개새','지랄','미친놈','미친년','fuck','shit'];
-function cleanMsg(t){const x=t.replace(/\s+/g,' ').trim();if(BAD.some(w=>x.toLowerCase().includes(w)))return[null,'욕설이나 비하 표현은 올릴 수 없어요.'];if(/(https?:|www\.|\.com|\.kr|@)/i.test(x))return[null,'링크나 아이디는 올릴 수 없어요.'];if(/\d{3,4}[-\s.]?\d{3,4}[-\s.]?\d{4}/.test(x)||/\d{6,}/.test(x))return[null,'전화번호 같은 개인정보는 올릴 수 없어요.'];return[x,null]}
+const BAD=['시발','씨발','씨팔','시팔','ㅅㅂ','ㅆㅂ','ㅅ1ㅂ','쉬발','슈발','십새','씹','병신','븅신','빙신','ㅂㅅ','ㅄ','좆','존나','졸라','ㅈㄴ','개새','개색','개세','개년','개놈','쌍놈','쌍년','지랄','ㅈㄹ','미친놈','미친년','미친새','염병','엠창','느금','니애미','니미','애미','애비','패드립','꺼져','닥쳐','뒤져','뒤질','죽어라','죽여','자살','등신','찐따','장애인','애자','한남','김치녀','된장녀','틀딱','급식충','맘충','흑형','쪽바리','짱깨','조선족','홍어','섹스','섹시','성관계','야동','자위','보지','자지','꼴려','따먹','강간','몸캠','조건만남','원나잇','fuck','shit','bitch','sex','porn','asshole','dick','pussy'];
+const PII_W=['카톡','카카오','오픈채팅','오픈톡','오카','kakao','katalk','인스타','insta','텔레','telegram','라인아이디','디엠','아이디','연락처','연락줘','연락해','전화번호','폰번','번호줘','번호알려','핸드폰','휴대폰','010','공일공','이메일','메일','gmail','naver','네이버','계좌','입금','송금','주민번호','주소','사는곳','만나요','만날사람','만나실','오프라인'];
+function cleanMsg(t){const x=String(t||'').replace(/[​-‍﻿]/g,'').replace(/\s+/g,' ').trim();
+  const z=x.toLowerCase().replace(/[\s.,·\-_~!?*^'"`|/\\()\[\]{}<>+=:;]/g,''),zz=z.replace(/[^가-힣a-zㄱ-ㅎㅏ-ㅣ0-9]/g,''),zd=zz.replace(/[0-9]/g,'');
+  if(BAD.some(w=>zz.includes(w)||zd.includes(w)||x.toLowerCase().includes(w)))return[null,'욕설, 비하, 선정적인 표현은 올릴 수 없어요.'];
+  if(/(https?:|www\.|\.com|\.kr|\.net|\.me|@|#)/i.test(x)||PII_W.some(w=>zz.includes(w)))return[null,'연락처, 아이디, 링크, 주소 같은 개인정보는 올릴 수 없어요.'];
+  const xy=x.replace(/(^|\D)(19|20)\d\d(?=\D|$)/g,'$1'),nd=xy.replace(/[영공]/g,'0').replace(/일/g,'1').replace(/이/g,'2').replace(/삼/g,'3').replace(/사/g,'4').replace(/오/g,'5').replace(/육/g,'6').replace(/칠/g,'7').replace(/팔/g,'8').replace(/구/g,'9');
+  if((xy.match(/\d/g)||[]).length>=5||/\d{3,}/.test(xy)||(/(0|공|영)(1|일)(0|공|영)/.test(x.replace(/\s/g,'')))||/[0-9]{2,}[\s\-.]*[0-9]{3,}/.test(nd.replace(/\D+(?=\d)/g,m=>m.length<3?'':m)))return[null,'전화번호, 계좌번호 같은 숫자 정보는 올릴 수 없어요.'];
+  if(/[가-힣]+(시|구|군)\s?[가-힣]+(동|읍|면|로|길)|\d+\s?(동|호|번지)|아파트|빌라/.test(x))return[null,'주소 같은 개인정보는 올릴 수 없어요.'];
+  return[x,null]}
 async function plList(){if(plOnline()){const r=await fetch(`${SUPA.url}/rest/v1/cards_public?select=*&order=created_at.desc&limit=60`,{headers:SH_(false)});if(!r.ok)throw new Error('list');return r.json()}
   try{return JSON.parse(localStorage.getItem('plaza')||'[]')}catch(e){return window.__pl||[]}}
 async function plAdd(rec){if(plOnline()){const h=SH_(true);h.Prefer='return=representation';const r=await fetch(`${SUPA.url}/rest/v1/cards`,{method:'POST',headers:h,body:JSON.stringify(rec)});if(!r.ok)throw new Error('post');try{const j=await r.json();if(j[0]&&j[0].id){const M=lsGet('myPosts',[]);M.unshift(j[0].id);lsSet('myPosts',M.slice(0,20))}}catch(e){}return}
@@ -2160,7 +2168,7 @@ async function plazaRender(){$('plMode').textContent=plOnline()?'모르는 사�
   const c=cur;
   $('plPost').innerHTML=hasCard()?`<h3>내 카드 올리기</h3><div class="plrow"><div class="mini" style="background-image:url(${IMG[c.p.s]});--mc:${EL[c.s.e].c};width:72px;height:72px"></div><div><b style="font:700 16px 'Gowun Batang',serif">${c.name}</b><br><span class="note">${c.s.k} × ${c.t} · 생년월일은 올라가지 않아요</span></div></div>
     <label class="l" for="plNick">닉네임</label><input class="txt" id="plNick" maxlength="10" value="${myNick()==='나'?'':myNick()}" placeholder="광장에 보일 이름" style="margin-bottom:10px">
-    <label class="l" for="plMsg">한마디 <span style="font-weight:400;color:var(--sub)">(40자)</span></label><input class="txt" id="plMsg" maxlength="40" placeholder="예: 정원 카드 상대 구해요. 덤벼라!">
+    <label class="l" for="plMsg">한마디 <span style="font-weight:400;color:var(--sub)">(40자)</span></label><input class="txt" id="plMsg" maxlength="40" placeholder="예: 정원 카드 상대 구해요. 덤벼라!"><p class="note" style="margin:4px 0 0;font-size:12px">연락처·아이디·주소 같은 개인정보와 욕설·선정적인 표현은 자동으로 걸러져 올라가지 않아요.</p>
     <p class="err" id="plErr" role="alert"></p><button class="btn" type="button" id="plGo">광장에 올리기</button>`
    :`<h3>내 카드 올리기</h3><p class="note" style="margin:0 0 10px">카드를 올리거나 배틀을 걸려면 먼저 내 카드가 필요해요.</p><button class="btn" type="button" data-nav="draw">카드 뽑으러 가기</button>`;
   if(hasCard())$('plGo').addEventListener('click',async()=>{const nick=$('plNick').value.trim();if(!nick){$('plErr').textContent='닉네임을 넣어 주세요.';return}
@@ -2222,7 +2230,7 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-hall]');if
 
 window.__T={build,mkCard,statsOf,oppStats,TYK,sajuTypeRaw,sajuType,STY};
 $('plSend').addEventListener('click',async()=>{const P=window.__plCard,C=lastC;if(!P||!C)return;const R=plResSet();let msg=$('plTaunt').value.trim();if(msg){const [ok,er]=cleanMsg(msg);if(!ok){$('plSent').textContent=er;return}msg=ok}
-  $('plSend').disabled=true;try{await btAdd({card_id:P.id,nick:(myNick()||'익명').slice(0,12),stem:cur.p.s,branch:cur.p.b,type:cur.t,mode:curTab,res:R.r,score:R.sc,msg});$('plSent').textContent=`${P.nick}님의 카드에 결과를 남겼어요. 상대가 광장에 오면 이 기록을 보게 돼요.`;payToast(`${P.nick}님 카드에 결과를 남겼어요! 광장으로 돌아갈게요.`,true);setTimeout(()=>{go('plaza');scrollTo(0,0);let n=0;const t=setInterval(()=>{const el=document.querySelector(`#plList [data-fight="${P.id}"]`);if(el||++n>20){clearInterval(t);if(el){const c=el.parentElement.parentElement;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});c.classList.add('plhl');setTimeout(()=>c.classList.remove('plhl'),2600)}}},200)},1200)}
+  $('plSend').disabled=true;try{await btAdd({card_id:P.id,nick:((cleanMsg(myNick()||'')[0])||'익명').slice(0,12),stem:cur.p.s,branch:cur.p.b,type:cur.t,mode:curTab,res:R.r,score:R.sc,msg});$('plSent').textContent=`${P.nick}님의 카드에 결과를 남겼어요. 상대가 광장에 오면 이 기록을 보게 돼요.`;payToast(`${P.nick}님 카드에 결과를 남겼어요! 광장으로 돌아갈게요.`,true);setTimeout(()=>{go('plaza');scrollTo(0,0);let n=0;const t=setInterval(()=>{const el=document.querySelector(`#plList [data-fight="${P.id}"]`);if(el||++n>20){clearInterval(t);if(el){const c=el.parentElement.parentElement;c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});c.classList.add('plhl');setTimeout(()=>c.classList.remove('plhl'),2600)}}},200)},1200)}
   catch(e){$('plSend').disabled=false;$('plSent').textContent=BT_OK?'남기지 못했어요. 잠시 뒤 다시 시도해 주세요.':'대결 기록 기능이 아직 준비 중이에요.'}});
 $('plBrag').addEventListener('click',()=>$('shareC').click());
 
