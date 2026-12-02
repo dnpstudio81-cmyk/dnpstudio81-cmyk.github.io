@@ -340,7 +340,7 @@ h3.mh{font:700 22px/1.3 "Gowun Batang",serif;margin:0 0 4px}
 .pbody{padding:0 14px 16px;border-top:1px solid var(--line);padding-top:14px}.pbody p{line-height:1.7}
 .gform{display:grid;gap:8px;margin-bottom:12px}.gform .seg{margin:0}.gform .txt{margin:0}
 .gh{font:700 18px "Gowun Batang",serif;text-align:center;margin:8px 0}
-.gshare{margin:4px 0 6px;font-weight:700;border-radius:14px}.gcpair{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 12px}.gcpair figure{margin:0;text-align:center}.gcpair img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:2px solid #e8c46a}.gcpair figcaption{font-size:13px;margin-top:4px}#gcBody .gscore p{color:#f7f3ea}.gcheart{font-size:24px;color:#c0392b}.gscore{text-align:center;padding:14px;border-radius:14px;background:#1d1a15;color:#f7f3ea;margin-bottom:12px}.gscore b{font:700 48px/1 "Gowun Batang",serif;color:#e8c46a}.gscore span{font-size:16px}.gscore p{margin:6px 0 0;font-size:15px}
+.chsub{margin:-6px 0 10px;font-size:16px;font-weight:700}.chsteps{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.7}.gshare{margin:4px 0 6px;font-weight:700;border-radius:14px}.gcpair{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 12px}.gcpair figure{margin:0;text-align:center}.gcpair img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:2px solid #e8c46a}.gcpair figcaption{font-size:13px;margin-top:4px}#gcBody .gscore p{color:#f7f3ea}.gcheart{font-size:24px;color:#c0392b}.gscore{text-align:center;padding:14px;border-radius:14px;background:#1d1a15;color:#f7f3ea;margin-bottom:12px}.gscore b{font:700 48px/1 "Gowun Batang",serif;color:#e8c46a}.gscore span{font-size:16px}.gscore p{margin:6px 0 0;font-size:15px}
 .gp{padding:10px 0;border-top:1px solid var(--line)}.gp>div:first-child{display:flex;justify-content:space-between;font-size:15px}.gp span{color:var(--sub)}.gbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0}.gbar i{display:block;height:100%;background:var(--seal)}.gp p{margin:0;font-size:14px;color:var(--sub)}
 .dwrow{display:grid;grid-auto-flow:column;grid-auto-columns:64px;gap:6px;overflow-x:auto;padding:4px 0 10px;font-size:18px}.dw{display:grid;justify-items:center;gap:3px;padding:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.dw small{font-size:11px;color:var(--sub)}.dw b{font-size:11px;font-weight:500}.dw b.up{color:#2f7a3f}.dw b.dn{color:#b0392b}.dw.cur{border:2px solid var(--seal);background:#fff4ec}
 .dwt{padding:10px 0;border-top:1px solid var(--line)}.dwt h4{margin:0 0 4px;font:700 16px "Gowun Batang",serif}.dwt h4 small{font:400 13px "Noto Sans KR",sans-serif;color:var(--sub)}.dwt p{margin:0;font-size:14px;color:var(--sub);line-height:1.7}.dwt.cur h4{color:var(--seal)}
@@ -654,9 +654,10 @@ input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:clip}
       </div>
     </article>
     <div class="actions">
-      <button class="kakao" type="button" id="shareMe"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.5 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.08.09 1.64.09 5.52 0 10-3.5 10-7.8S17.52 3 12 3z"/></svg>카톡으로 도전장</button>
+      <button class="kakao" type="button" id="shareMe"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.5 2 10.8c0 2.78 1.86 5.22 4.66 6.6l-.95 3.48c-.08.3.26.54.52.37l4.13-2.74c.54.06 1.08.09 1.64.09 5.52 0 10-3.5 10-7.8S17.52 3 12 3z"/></svg>친구랑 운세 비교하기</button>
       <button class="ghost" type="button" id="exBtn">카드 교환</button><button class="ghost" type="button" id="mkImg">이미지 저장</button>
     </div>
+    <p class="note" style="margin:6px 0 0">친구가 생일만 넣으면 누가 운이 더 좋은지 바로 나와요.</p>
     <p class="note" id="copyMsg" role="status"></p>
     <div class="panel sum" id="sum"></div>
     <button class="storybtn" type="button" id="moreBtn" aria-expanded="false" aria-controls="detail"></button>
@@ -759,8 +760,11 @@ input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:clip}
 <div class="band wrap gate" hidden><div class="panel"><h3>먼저 내 카드를 뽑아 주세요</h3><p>카드 배틀에는 내 카드가 필요해요. 생년월일만 넣으면 10초면 끝나요.</p><button type="button" class="btn" data-nav="draw">카드 뽑으러 가기</button></div></div>
 <section class="band wrap" id="challenge" hidden>
   <div class="panel chal">
-    <p class="kick">카드 배틀 도전장</p>
-    <h2 id="chT">친구님이 도전장을 보냈어요</h2>
+    <p class="kick">운세 대결</p>
+    <h2 id="chT">친구님이 운세 대결을 신청했어요</h2>
+    <p class="chsub">둘 중 누가 운이 더 좋을까요?</p>
+    <ol class="chsteps"><li>내 생일을 넣으면 운세 카드가 나와요 (무료, 가입 없음)</li><li>두 사람의 운을 비교해 누가 더 좋은지 알려 줘요</li><li>결과를 친구에게 다시 보낼 수 있어요</li></ol>
+    <p class="note" style="margin:-4px 0 12px">내 생년월일은 상대에게 공개되지 않아요.</p>
     <div class="vsrow"><div class="cslot" id="chOpp"></div><span class="vs">VS</span><div class="cslot back" id="chMe"><span>?</span><small>내 카드 (아직 안 뽑음)</small></div></div>
     <label class="l" for="cN">닉네임 <span style="font-weight:400;color:var(--sub)">(선택)</span></label>
     <input class="txt" id="cN" maxlength="10" placeholder="친구에게 보일 이름" style="margin-bottom:14px">
@@ -768,7 +772,7 @@ input,textarea,select{font-size:max(16px,1em)}html,body{overflow-x:clip}
     <div class="dsel"><select id="cdY" aria-label="태어난 해"></select><select id="cdM" aria-label="태어난 달"></select><select id="cdD" aria-label="태어난 날"></select></div>
     <select id="cT" hidden></select>
     <p class="err" id="cErr" role="alert"></p>
-    <button class="btn" type="button" id="cGo">내 카드 뽑고 대결하기</button>
+    <button class="btn" type="button" id="cGo">내 운세로 겨뤄 보기</button>
   </div>
 </section>
 <section class="band wrap" id="arena" hidden>
@@ -1857,7 +1861,7 @@ try{const s=JSON.parse(localStorage.getItem('giun')||'null');if(s&&valid(s.d)&&T
 $('cT').innerHTML='<option value="">유형을 골라 주세요</option>'+TYK.map(k=>`<option value="${k}">${k} · ${TY[k][0]}</option>`).join('');fillDate('cd','1996-08-02');upDate('cd',false,'내 생년월일 예: 1996.08.02');
 {const q=new URLSearchParams(location.search),f=q.get('f'),m=f&&f.match(/^(\d{4})(\d{2})(\d{2})([EI][SN][TF][JP])$/);
  if(m&&valid(`${m[1]}-${m[2]}-${m[3]}`)){const od=`${m[1]}-${m[2]}-${m[3]}`,on=(q.get('n')||'친구').slice(0,10),ox=build(od,sajuType(od));
-  friendAdd(on,f,ox);if(q.get('x')==='1'){window.__ex={on,ox};}else{setD('d2',od);$('t2').value=ox.t;$('n2').value=on;$('challenge').hidden=false;$('chT').textContent=`${on}님이 카드 배틀 도전장을 보냈어요`;
+  friendAdd(on,f,ox);if(q.get('x')==='1'){window.__ex={on,ox};}else{setD('d2',od);$('t2').value=ox.t;$('n2').value=on;$('challenge').hidden=false;$('chT').textContent=`${on}님이 운세 대결을 신청했어요`;
   const o=$('chOpp');o.style.setProperty('--el',EL[ox.s.e].c);o.innerHTML=slotHTML(ox,on)}}}
 {const g=new URLSearchParams(location.search).get('gc');if(g){try{const d=JSON.parse(decodeURIComponent(escape(atob(g.replace(/-/g,'+').replace(/_/g,'/')))));
  if(d&&typeof d.s==='number'&&d.s>0&&d.s<=100&&IMG[d.x]&&IMG[d.y]){const es=v=>esc(String(v||'').slice(0,10)),LV=d.r==='love';
@@ -1887,7 +1891,7 @@ $('picker').addEventListener('click',e=>{const b=e.target.closest('[data-mode]')
 $('replay').addEventListener('click',()=>{if(lastC&&curTab==='battle')arena(lastC);play(curTab)});
 $('toPick').addEventListener('click',()=>$('picker').scrollIntoView({behavior:RM()?'auto':'smooth'}));
 for(const id of ['n2','t2','d2Y','d2M','d2D'])$(id).addEventListener('change',()=>{playTok++;vsSource='form';$('cRes').hidden=true;$('vsNote').textContent=''});
-$('shareMe').addEventListener('click',()=>{const c=cur,n=myNick();share({code:code({d:c.dd,t:c.t}),n,title:`${n==='나'?'친구':n}님이 카드 배틀 도전장을 보냈어요`,desc:`${NICK[c.p.s]} 「${c.name}」(${c.s.k} × ${c.t}) vs ? · 내 카드를 뽑아서 맞서 보세요!`,img:IMG[c.p.s].slice(4,-5),btn:'도전 받기'},'copyMsg')});
+$('shareMe').addEventListener('click',()=>{const c=cur,n=myNick();share({code:code({d:c.dd,t:c.t}),n,title:`${jo(n==='나'?'친구':n,'이랑','랑')} 너, 누가 운이 더 좋을까?`,desc:'생일만 넣으면 둘의 운세를 비교해 줘. 무료 · 10초',img:IMG[c.p.s].slice(4,-5),btn:'내 운세로 겨뤄 보기'},'copyMsg')});
 $('shareC').addEventListener('click',()=>{if(!lastC)return;const C=lastC,{a,b,an,bn}=C,n=myNick();let title,desc;
   if(curTab==='battle'){title=`카드 배틀 ${C.f.wa}:${C.f.wb} ${RESW(C.f.res)}`;desc=`${an}의 「${a.name}」 vs ${bn}의 「${b.name}」 카드 배틀 결과는 ${C.f.wa}:${C.f.wb}! 리턴매치 받아 줄래?`}
   else if(curTab==='chem'){title=`우리 케미는 ${C.sc}점, 「${C.rel}」`;desc=`운빨카드에서 우리 케미를 봤어! ${C.sc}점 「${C.rel}」이래. 너도 네 카드 뽑고 확인해 봐.`}
