@@ -105,11 +105,9 @@ h2{font-size:16px;margin:28px 0 10px;color:var(--gold)}
   <div class="tabs" role="tablist">
     <button type="button" class="on" data-pane="pFb" role="tab">받은 의견 <span id="tFb"></span></button>
     <button type="button" data-pane="pRep" role="tab">신고 <span id="tRep"></span></button>
-    <button type="button" data-pane="pEv" role="tab">복주머니</button>
   </div>
   <div class="pane" id="pFb"><div class="list" id="lFb"></div></div>
   <div class="pane" id="pRep" hidden><div class="list" id="lRep"></div></div>
-  <div class="pane" id="pEv" hidden><div class="list" id="lEv"></div></div>
 </div>
 
 <script>
@@ -158,7 +156,6 @@ function render(d){
   if(fb.length)ls.set('admFbSeenNext',String(Math.max(...fb.map(f=>f.id))));
   const rp=d.reports||[];
   $('lRep').innerHTML=rp.length?rp.map(r=>`<div class="item"><div class="msg">카드 #${esc(r.card_id)} 신고</div><div class="info"><span>${r.created_at?kst(r.created_at):''}</span></div></div>`).join(''):'<div class="empty">신고된 카드가 없어요</div>';
-  $('lEv').innerHTML=`<div class="item"><div class="msg">응모권 <b>${num(s.lucky_entries)}</b>장 · 참여 <b>${num(s.lucky_people)}</b>명</div><div class="info"><span>12/1~12/31 · 1월 1일 추첨 · 응모 메일은 1월 31일 파기</span></div></div>`;
 }
 function markSeen(){const n=ls.get('admFbSeenNext');if(n)ls.set('admFbSeen',n)}
 async function refresh(){
